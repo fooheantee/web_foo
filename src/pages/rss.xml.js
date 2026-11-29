@@ -23,6 +23,7 @@ export async function GET(context) {
         : new URL("/og-seal.png", context.site).toString();
 
       const imageType = heroSrc?.endsWith(".webp") ? "image/webp" : "image/png";
+      const escapedAlt = post.data.title.replace(/"/g, "&quot;");
 
       return {
         title: post.data.title,
@@ -34,7 +35,7 @@ export async function GET(context) {
           <enclosure url="${imageUrl}" type="${imageType}" length="0" />
           <media:content url="${imageUrl}" medium="image" type="${imageType}" />
           <media:thumbnail url="${imageUrl}" />
-          <content:encoded><![CDATA[<p><img src="${imageUrl}" alt="${post.data.title}" /></p><p>${post.data.description}</p>]]></content:encoded>
+          <content:encoded><![CDATA[<p><img src="${imageUrl}" alt="${escapedAlt}" /></p><p>${post.data.description}</p>]]></content:encoded>
         `,
       };
     }),

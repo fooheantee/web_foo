@@ -20,7 +20,7 @@ const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
 	</head>
 	<body>
 		<Header />
-		<main>
+		<main id="main-content">
 			<p><em><code>foo</code> (noun): A temporary placeholder, or just my actual surname.</em></p>
 			<h1>Hi, I’m Foo: an identity and cybersecurity engineer.</h1>
 			<p>Yes, Foo is my real surname. So registering <code>heantee.foo</code> is a must.</p>

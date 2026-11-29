@@ -4,6 +4,7 @@ import HeaderLink from './HeaderLink.astro';
 import ThemeSelector from './ThemeSelector.astro';
 ---
 
+<a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header">
 	<nav class="nav-container" aria-label="Main navigation">
 		<div class="site-title">
@@ -21,6 +22,23 @@ import ThemeSelector from './ThemeSelector.astro';
 </header>
 
 <style>
+	.skip-link {
+		position: absolute;
+		left: -9999px;
+		top: 0.5rem;
+		z-index: 100;
+		padding: 0.6rem 1rem;
+		background-color: var(--accent-color);
+		color: var(--background-color);
+		text-decoration: none;
+		border-radius: 6px;
+		font-weight: 600;
+	}
+
+	.skip-link:focus {
+		left: 0.75rem;
+	}
+
 	.site-header {
 		background-color: var(--background-color);
 		border-bottom: 1px solid var(--border-color);

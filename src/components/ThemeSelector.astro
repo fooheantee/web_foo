@@ -58,6 +58,8 @@
 		} catch (e) {
 			console.warn('LocalStorage unavailable:', e);
 		}
+
+		window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: nextTheme } }));
 	};
 
 	const setupThemeToggle = () => {

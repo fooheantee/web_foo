@@ -33,10 +33,12 @@
 
             if (!preElement?.isConnected) continue;
 
+            const source = codeElement.textContent ?? '';
             const container = document.createElement('div');
             container.className = 'mermaid';
             container.id = `mermaid-diagram-${diagramCounter++}`;
-            container.textContent = codeElement.textContent ?? '';
+            container.dataset.mermaidSource = source;
+            container.textContent = source;
 
             preElement.replaceWith(container);
 
@@ -53,6 +55,37 @@
         }
     }
 
+    async function reRenderDiagrams(): Promise<void> {
+        const containers = Array.from(
+            document.querySelectorAll<HTMLElement>('.mermaid[data-mermaid-source]'),
+        );
+
+        if (containers.length === 0) return;
+
+        const { default: mermaid } = await import('mermaid');
+
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: document.documentElement.classList.contains('dark')
+                ? 'dark'
+                : 'default',
+            securityLevel: 'loose',
+        });
+
+        for (const container of containers) {
+            const source = container.dataset.mermaidSource;
+            if (!source || !container.isConnected) continue;
+            container.removeAttribute('data-processed');
+            container.textContent = source;
+        }
+
+        try {
+            await mermaid.run({ nodes: containers });
+        } catch (error) {
+            console.error('Failed to re-render Mermaid diagram:', error);
+        }
+    }
+
     function scheduleRendering(): void {
         renderQueue = renderQueue
             .then(renderDiagrams)
@@ -61,7 +94,16 @@
             });
     }
 
+    function scheduleReRendering(): void {
+        renderQueue = renderQueue
+            .then(reRenderDiagrams)
+            .catch((error: unknown) => {
+                console.error('Failed to re-render Mermaid diagrams:', error);
+            });
+    }
+
     document.addEventListener('astro:page-load', scheduleRendering);
+    window.addEventListener('theme-change', scheduleReRendering);
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', scheduleRendering, {

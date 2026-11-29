@@ -13,6 +13,24 @@ type Props = Omit<CollectionEntry<'blog'>['data'], 'category'> & {
 
 const { title, description, pubDate, updatedDate, heroImage, category = 'security' } = Astro.props;
 
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImageURL = new URL(heroImage?.src ?? '/og-seal.png', Astro.site).toString();
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	image: ogImageURL,
+	datePublished: pubDate.toISOString(),
+	...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
+	author: {
+		'@type': 'Person',
+		name: 'Foo HeanTee',
+		url: 'https://heantee.foo/about/',
+	},
+	mainEntityOfPage: canonicalURL,
+};
+
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
 const currentPath = normalizePath(Astro.url.pathname);
 
@@ -33,6 +51,7 @@ const olderPost =
 <html lang="en">
 	<head>
 		<BaseHead title={title} description={description} image={heroImage} ogType="article" />
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 		<MermaidScript />
 		<style>
 			main {
@@ -146,7 +165,7 @@ const olderPost =
 
 	<body>
 		<Header />
-		<main>
+		<main id="main-content">
 			<article>
 				<div class="prose">
 					<div class="title">
