@@ -28,6 +28,18 @@ if (typeof image === 'object' && image !== null && 'src' in image) {
 	// Fallback to PNG in public folder (make sure filename matches exactly in public/)
 	ogImageURL = new URL('/og-seal.png', Astro.site);
 }
+
+const mimeByExt: Record<string, string> = {
+	'.png': 'image/png',
+	'.jpg': 'image/jpeg',
+	'.jpeg': 'image/jpeg',
+	'.webp': 'image/webp',
+	'.gif': 'image/gif',
+	'.avif': 'image/avif',
+};
+
+const imageExt = ogImageURL.pathname.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '';
+const ogImageType = mimeByExt[imageExt];
 ---
 
 <!-- Global Metadata -->
@@ -65,7 +77,7 @@ if (typeof image === 'object' && image !== null && 'src' in image) {
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={ogImageURL} />
-<meta property="og:image:type" content="image/png" />
+{ogImageType && <meta property="og:image:type" content={ogImageType} />}
 
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image" />
