@@ -1,0 +1,283 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from './BaseHead.astro';
+import CategoryIcon from './CategoryIcon.astro';
+import Footer from './Footer.astro';
+import FormattedDate from './FormattedDate.astro';
+import Header from './Header.astro';
+
+interface Props {
+	activeCategory?: string;
+}
+
+const { activeCategory = 'all' } = Astro.props;
+const normalizedActive = activeCategory.toLowerCase();
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const categoryCounts = posts.reduce<Record<string, number>>((acc, post) => {
+	const key = (post.data.category || '').toLowerCase();
+	if (key) {
+		acc[key] = (acc[key] ?? 0) + 1;
+	}
+	return acc;
+}, {});
+
+const categories = [
+	{ id: 'all', label: 'All', count: posts.length },
+	{ id: 'identity', label: 'Identity', count: categoryCounts.identity ?? 0 },
+	{ id: 'homelab', label: 'Homelab', count: categoryCounts.homelab ?? 0 },
+	{ id: 'security', label: 'Security', count: categoryCounts.security ?? 0 },
+	{ id: 'dev', label: 'Dev', count: categoryCounts.dev ?? 0 },
+	{ id: 'architecture', label: 'Architecture', count: categoryCounts.architecture ?? 0 },
+];
+
+const activeMeta = categories.find((cat) => cat.id === normalizedActive) ?? categories[0];
+const visiblePosts =
+	normalizedActive === 'all'
+		? posts
+		: posts.filter((post) => (post.data.category || '').toLowerCase() === normalizedActive);
+
+const pageTitle =
+	normalizedActive === 'all' ? 'Blog | Foo HeanTee' : `${activeMeta.label} | Blog | Foo HeanTee`;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={pageTitle}
+			description="Write-ups on identity and access management, security engineering, and homelab experiments by Foo HeanTee."
+		/>
+		<style>
+			main {
+				width: 100%;
+				max-width: var(--max-width);
+				margin: 0 auto;
+			}
+
+			.page-title {
+				font-size: 1.1rem;
+				font-weight: 500;
+				color: var(--muted-text);
+				margin: 0 0 1.25rem 0;
+				letter-spacing: 0.02em;
+			}
+
+			/* Category Filter Pills */
+			.category-filter {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin-bottom: 2rem;
+			}
+
+			.filter-pill {
+				display: inline-block;
+				font-size: 0.85rem;
+				padding: 0.3rem 0.8rem;
+				border-radius: 9999px;
+				background-color: var(--code-bg);
+				color: var(--muted-text);
+				border: 1px solid var(--border-color);
+				text-decoration: none;
+				scroll-margin-top: 7rem;
+				transition: all 0.15s ease;
+			}
+
+			.filter-pill:hover {
+				color: var(--text-color);
+				border-color: var(--accent-color);
+			}
+
+			.filter-pill:focus-visible {
+				border-radius: 9999px;
+			}
+
+			.filter-pill.active {
+				background-color: var(--accent-color);
+				color: #ffffff;
+				border-color: var(--accent-color);
+				font-weight: 500;
+			}
+
+			ul {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 2rem;
+				list-style-type: none;
+				margin: 0;
+				padding: 0;
+			}
+			ul li {
+				width: calc(50% - 1rem);
+				transition: opacity 0.15s ease;
+			}
+			ul li * {
+				text-decoration: none;
+				transition: 0.2s ease;
+			}
+
+			/* Full-Width Featured Post Styling when on All view */
+			.filter-all ul li:first-child {
+				width: 100%;
+			}
+			.filter-all ul li:first-child a {
+				padding: 0.25rem 0 1.5rem 1.25rem;
+				border-left: 3px solid var(--accent-color);
+				border-bottom: 1px solid var(--border-color);
+				transition: border-color 0.15s ease;
+			}
+			.filter-all ul li:first-child a:hover,
+			.filter-all ul li:first-child a:focus-visible {
+				border-bottom-color: var(--accent-color);
+			}
+			.filter-all ul li:first-child .title {
+				font-size: 1.75rem;
+			}
+			.filter-all ul li:first-child .meta-row {
+				justify-content: flex-start;
+			}
+
+			.latest-label {
+				display: none;
+				margin-left: 0.25rem;
+				font-size: 0.75rem;
+				font-weight: 600;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				color: var(--accent-color);
+			}
+			.filter-all ul li:first-child .latest-label {
+				display: inline-block;
+			}
+
+			.featured-desc {
+				display: none;
+				margin: 0.65rem 0 0 0;
+				color: var(--muted-text);
+				font-size: 0.95rem;
+				line-height: 1.5;
+			}
+			.filter-all ul li:first-child .featured-desc {
+				display: block;
+			}
+
+			ul li a {
+				display: block;
+				scroll-margin-top: 7rem;
+			}
+			.meta-row {
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+				margin-bottom: 0.4rem;
+				color: var(--muted-text);
+			}
+			.title {
+				margin: 0;
+				font-size: 1.125rem;
+				color: var(--text-color);
+				line-height: 1.25;
+			}
+			.date {
+				margin: 0;
+				font-size: 0.9em;
+				color: var(--muted-text);
+			}
+
+			/* Hover and Keyboard Focus Highlights */
+			ul li a:hover .title,
+			ul li a:focus-visible .title {
+				color: var(--accent-color);
+			}
+			ul li a:hover :global(.category-icon),
+			ul li a:focus-visible :global(.category-icon) {
+				color: var(--accent-color);
+				transform: translateY(-1px);
+			}
+
+			.no-posts-message {
+				color: var(--muted-text);
+				font-style: italic;
+				margin-top: 1rem;
+			}
+
+			@media (max-width: 720px) {
+				.page-title {
+					font-size: 1rem;
+					margin-bottom: 1rem;
+				}
+				ul {
+					gap: 1.5em;
+				}
+				ul li {
+					width: 100%;
+					text-align: left;
+				}
+				.filter-all ul li:first-child a {
+					padding: 0.25rem 0 1.25rem 1rem;
+				}
+				.filter-all ul li:first-child .title {
+					font-size: 1.4rem;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1 class="page-title">Blog: identity security and homelab notes</h1>
+
+			<nav class="category-filter" aria-label="Filter blog posts by category">
+				{
+					categories.map((cat) => {
+						const isActive = cat.id === normalizedActive;
+						return (
+							<a
+								href={cat.id === 'all' ? '/blog/' : `/blog/category/${cat.id}/`}
+								class:list={['filter-pill', { active: isActive }]}
+								aria-current={isActive ? 'page' : undefined}
+							>
+								{cat.label} ({cat.count})
+							</a>
+						);
+					})
+				}
+			</nav>
+
+			<section id="posts-container" class:list={[{ 'filter-all': normalizedActive === 'all' }]}>
+				{
+					visiblePosts.length > 0 ? (
+						<ul id="post-list">
+							{visiblePosts.map((post, index) => (
+								<li>
+									<a href={`/blog/${post.id}/`}>
+										<div class="meta-row">
+											<CategoryIcon category={post.data.category} size={18} />
+											<span class="date">
+												<FormattedDate date={post.data.pubDate} />
+											</span>
+											{normalizedActive === 'all' && index === 0 && (
+												<span class="latest-label">Latest</span>
+											)}
+										</div>
+										<h2 class="title">{post.data.title}</h2>
+										{normalizedActive === 'all' && index === 0 && post.data.description && (
+											<p class="featured-desc">{post.data.description}</p>
+										)}
+									</a>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p class="no-posts-message">No posts found in this category.</p>
+					)
+				}
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>

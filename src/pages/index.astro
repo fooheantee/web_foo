@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 
 const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
@@ -28,7 +29,7 @@ const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
 			<h2>What You’ll Find Here</h2>
 			<ul>
 				<li><strong><a href="/blog/">Blog</a>:</strong> Tech write-ups, lab experiments, and the occasional rabbit hole.</li>
-				<li><strong><a href="/blog/?category=homelab">Homelab</a>:</strong> A mini PC, some VMs, and a lot of "why is this not working?"</li>
+				<li><strong><a href="/blog/category/homelab/">Homelab</a>:</strong> A mini PC, some VMs, and a lot of "why is this not working?"</li>
 				<li><strong><a href="/about/">About</a>:</strong> The serious bit, for when you need proof I'm a real person.</li>
 			</ul>
 
@@ -43,13 +44,7 @@ const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
 					<ul>
 						{recentPosts.map((post) => (
 							<li>
-								<time datetime={post.data.pubDate.toISOString()}>
-									{post.data.pubDate.toLocaleDateString('en-GB', {
-										day: '2-digit',
-										month: '2-digit',
-										year: 'numeric',
-									})}
-								</time>
+								<FormattedDate date={post.data.pubDate} />
 								{' — '}
 								<a href={`/blog/${post.id}/`}>{post.data.title}</a>
 							</li>

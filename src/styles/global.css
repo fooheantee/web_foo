@@ -1,8 +1,8 @@
 /* Explicit Dark Theme Body Overrides */
 html.dark body,
 html[data-theme="dark"] body {
-  background-color: #121212 !important;
-  color: #f3f4f6 !important;
+  background-color: #141211 !important;
+  color: #f5f5f4 !important;
 }
 
 /* Universal Box Reset */
@@ -34,13 +34,13 @@ html[data-theme="light"] {
 /* 2. DARK MODE (EXPLICIT CLASS OR DATA ATTRIBUTE) */
 html.dark,
 html[data-theme="dark"] {
-  --background-color: #121212;
-  --text-color: #f3f4f6;
+  --background-color: #141211;
+  --text-color: #f5f5f4;
   --accent-color: #818cf8;
   --accent-hover: #a5b4fc;
-  --muted-text: #9ca3af;
-  --border-color: #374151;
-  --code-bg: #1f2937;
+  --muted-text: #a8a29e;
+  --border-color: #292524;
+  --code-bg: #1c1917;
 }
 
 html {

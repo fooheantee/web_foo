@@ -1,0 +1,14 @@
+---
+import BlogListPage from '../../../components/BlogListPage.astro';
+
+export function getStaticPaths() {
+	const categories = ['identity', 'homelab', 'security', 'dev', 'architecture'];
+	return categories.map((category) => ({
+		params: { category },
+	}));
+}
+
+const { category } = Astro.params;
+---
+
+<BlogListPage activeCategory={category} />
