@@ -44,11 +44,11 @@
     "cookie": "^1.0.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261101.1",
+    "@cloudflare/workers-types": "^5.20261127.1",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "wrangler": "^4.153.0"
+    "wrangler": "^4.169.0"
   },
   "allowScripts": {
     "sharp@0.35.5": true,
