@@ -34,7 +34,10 @@ const today = new Date();
 		</a>
 	</nav>
 	<p class="copyright">
-		© {today.getFullYear()} Foo HeanTee
+		© {today.getFullYear()} Foo HeanTee. Cookie-free analytics via Umami
+	</p>
+	<p class="disclaimer">
+		Views expressed here are my own and do not represent my employer.
 	</p>
 </footer>
 
@@ -83,6 +86,13 @@ const today = new Date();
 	}
 
 	.copyright {
-		margin: 0;
+		margin: 0 0 0.35rem 0;
+	}
+
+	.disclaimer {
+		margin: 0 auto;
+		max-width: 52ch;
+		font-size: 0.8125rem;
+		line-height: 1.5;
 	}
 </style>
