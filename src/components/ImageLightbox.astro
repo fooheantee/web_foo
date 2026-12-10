@@ -1,0 +1,142 @@
+<dialog id="image-lightbox" class="image-lightbox" aria-label="Enlarged image preview">
+	<figure class="lightbox-figure">
+		<div class="lightbox-media" id="lightbox-media"></div>
+		<figcaption class="lightbox-caption" id="lightbox-caption" hidden></figcaption>
+	</figure>
+</dialog>
+
+<script>
+	function setupImageLightbox(): void {
+		const dialog = document.getElementById('image-lightbox');
+		const media = document.getElementById('lightbox-media');
+		const caption = document.getElementById('lightbox-caption');
+
+		if (
+			!(dialog instanceof HTMLDialogElement) ||
+			!(media instanceof HTMLElement) ||
+			!(caption instanceof HTMLElement)
+		) {
+			return;
+		}
+
+		if (dialog.dataset.lightboxBound === 'true') return;
+		dialog.dataset.lightboxBound = 'true';
+
+		dialog.addEventListener('click', () => {
+			dialog.close();
+		});
+
+		dialog.addEventListener('close', () => {
+			media.replaceChildren();
+			caption.textContent = '';
+			caption.hidden = true;
+		});
+
+		document.addEventListener('click', (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+
+			// Do not intercept images wrapped in links.
+			if (target.closest('a')) return;
+
+			const img = target.closest('.prose img');
+			if (img instanceof HTMLImageElement) {
+				const clone = document.createElement('img');
+				clone.src = img.currentSrc || img.src;
+				clone.alt = img.alt;
+				media.replaceChildren(clone);
+
+				if (img.alt.trim()) {
+					caption.textContent = img.alt.trim();
+					caption.hidden = false;
+				} else {
+					caption.textContent = '';
+					caption.hidden = true;
+				}
+
+				dialog.showModal();
+				return;
+			}
+
+			const svg = target.closest('.prose .mermaid svg');
+			if (svg instanceof SVGElement) {
+				const clone = svg.cloneNode(true);
+				if (clone instanceof SVGElement) {
+					clone.removeAttribute('style');
+					media.replaceChildren(clone);
+					caption.textContent = '';
+					caption.hidden = true;
+					dialog.showModal();
+				}
+			}
+		});
+	}
+
+	setupImageLightbox();
+	document.addEventListener('astro:page-load', setupImageLightbox);
+</script>
+
+<style is:global>
+	.prose img,
+	.prose .mermaid svg {
+		cursor: zoom-in;
+	}
+</style>
+
+<style>
+	.image-lightbox {
+		max-width: 95vw;
+		max-height: 95vh;
+		margin: auto;
+		padding: 0;
+		border: none;
+		background: transparent;
+		color: #f5f5f4;
+		cursor: zoom-out;
+		overflow: visible;
+	}
+
+	.image-lightbox::backdrop {
+		background: rgba(12, 10, 9, 0.85);
+		backdrop-filter: blur(2px);
+	}
+
+	.lightbox-figure {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.lightbox-media :global(img) {
+		display: block;
+		max-width: 92vw;
+		max-height: 82vh;
+		width: auto;
+		height: auto;
+		object-fit: contain;
+		border-radius: 6px;
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+	}
+
+	.lightbox-media :global(svg) {
+		display: block;
+		width: min(90vw, 1200px);
+		max-width: 92vw;
+		max-height: 82vh;
+		height: auto;
+		background-color: var(--code-bg);
+		padding: 1rem;
+		border-radius: 8px;
+		border: 1px solid var(--border-color);
+	}
+
+	.lightbox-caption {
+		max-width: 68ch;
+		text-align: center;
+		font-size: 0.9rem;
+		line-height: 1.4;
+		color: #e7e5e4;
+	}
+</style>

@@ -5,6 +5,7 @@ import CategoryIcon from '../components/CategoryIcon.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import ImageLightbox from '../components/ImageLightbox.astro';
 import MermaidScript from '../components/MermaidScript.astro';
 
 type Props = Omit<CollectionEntry<'blog'>['data'], 'category'> & {
@@ -204,5 +205,6 @@ const olderPost =
 			</article>
 		</main>
 		<Footer />
+		<ImageLightbox />
 	</body>
 </html>
