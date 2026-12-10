@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
-import { SITE_TITLE } from '../consts';
+import { LINKEDIN_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import ThemeScript from './ThemeScript.astro';
 
 interface Props {
@@ -9,11 +9,22 @@ interface Props {
 	description: string;
 	image?: ImageMetadata | string;
 	ogType?: 'website' | 'article';
+	pubDate?: Date;
+	updatedDate?: Date;
+	category?: string;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image, ogType = 'website' } = Astro.props;
+const {
+	title,
+	description,
+	image,
+	ogType = 'website',
+	pubDate,
+	updatedDate,
+	category,
+} = Astro.props;
 
 // Determine Open Graph image URL
 let ogImageURL: URL;
@@ -40,6 +51,54 @@ const mimeByExt: Record<string, string> = {
 
 const imageExt = ogImageURL.pathname.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '';
 const ogImageType = mimeByExt[imageExt];
+
+const siteURL = Astro.site?.toString().replace(/\/+$/, '') || 'https://heantee.foo';
+const personId = `${siteURL}/#person`;
+const websiteId = `${siteURL}/#website`;
+
+const personEntity = {
+	'@type': 'Person',
+	'@id': personId,
+	name: SITE_TITLE,
+	url: `${siteURL}/about/`,
+	jobTitle: 'Identity and Access Security Engineer',
+	sameAs: [LINKEDIN_URL],
+};
+
+const websiteEntity = {
+	'@type': 'WebSite',
+	'@id': websiteId,
+	url: `${siteURL}/`,
+	name: SITE_TITLE,
+	description: SITE_DESCRIPTION,
+	publisher: { '@id': personId },
+};
+
+const articleEntity =
+	ogType === 'article' && pubDate
+		? {
+				'@type': 'BlogPosting',
+				'@id': `${canonicalURL.toString()}#article`,
+				headline: title,
+				description,
+				image: ogImageURL.toString(),
+				datePublished: pubDate.toISOString(),
+				...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
+				...(category ? { articleSection: category } : {}),
+				author: { '@id': personId },
+				publisher: { '@id': personId },
+				isPartOf: { '@id': websiteId },
+				mainEntityOfPage: {
+					'@type': 'WebPage',
+					'@id': canonicalURL.toString(),
+				},
+			}
+		: null;
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@graph': [personEntity, websiteEntity, ...(articleEntity ? [articleEntity] : [])],
+};
 ---
 
 <!-- Global Metadata -->
@@ -85,6 +144,9 @@ const ogImageType = mimeByExt[imageExt];
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImageURL} />
+
+<!-- Structured Data (Unified JSON-LD @graph) -->
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
 <!-- Umami Cloud Analytics -->
 <script
