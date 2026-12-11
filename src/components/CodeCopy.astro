@@ -1,0 +1,109 @@
+<script>
+	function setupCodeCopy(): void {
+		const blocks = document.querySelectorAll<HTMLPreElement>('pre:not(.mermaid)');
+
+		for (const pre of blocks) {
+			if (
+				pre.dataset.language === 'mermaid' ||
+				pre.querySelector('code.language-mermaid, code[data-language="mermaid"]')
+			) {
+				continue;
+			}
+
+			if (pre.parentElement?.classList.contains('code-block-wrapper')) {
+				continue;
+			}
+
+			const wrapper = document.createElement('div');
+			wrapper.className = 'code-block-wrapper';
+			pre.parentNode?.insertBefore(wrapper, pre);
+			wrapper.appendChild(pre);
+
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'copy-code-btn';
+			button.textContent = 'Copy';
+			button.setAttribute('aria-label', 'Copy code to clipboard');
+
+			let resetTimer: number | undefined;
+
+			button.addEventListener('click', async () => {
+				const code = pre.querySelector('code') ?? pre;
+				const text = code.innerText;
+
+				try {
+					await navigator.clipboard.writeText(text);
+					button.textContent = 'Copied';
+					button.dataset.copied = 'true';
+
+					if (resetTimer !== undefined) {
+						window.clearTimeout(resetTimer);
+					}
+					resetTimer = window.setTimeout(() => {
+						button.textContent = 'Copy';
+						delete button.dataset.copied;
+						resetTimer = undefined;
+					}, 2000);
+				} catch (error) {
+					console.error('Failed to copy code:', error);
+				}
+			});
+
+			wrapper.appendChild(button);
+		}
+	}
+
+	setupCodeCopy();
+	document.addEventListener('astro:page-load', setupCodeCopy);
+</script>
+
+<style is:global>
+	.code-block-wrapper {
+		position: relative;
+		margin: 1.5rem 0;
+	}
+
+	.code-block-wrapper > pre {
+		margin: 0;
+		padding-top: 2.85rem;
+	}
+
+	.copy-code-btn {
+		position: absolute;
+		top: 0.45rem;
+		right: 0.45rem;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 36px;
+		padding: 0 0.7rem;
+		font-family: var(--font-body);
+		font-size: 0.8rem;
+		font-weight: 500;
+		line-height: 1;
+		color: var(--muted-text);
+		background-color: var(--code-bg);
+		border: 1px solid var(--border-color);
+		border-radius: 6px;
+		cursor: pointer;
+		transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+	}
+
+	.copy-code-btn:hover {
+		color: var(--text-color);
+		border-color: var(--accent-color);
+	}
+
+	.copy-code-btn[data-copied='true'] {
+		color: var(--accent-color);
+		border-color: var(--accent-color);
+	}
+
+	@media print {
+		.copy-code-btn {
+			display: none !important;
+		}
+	}
+</style>
