@@ -12,7 +12,6 @@
     "astro": "astro",
     "check": "astro check",
     "format:check": "prettier --check .",
-    "verify": "npm run format:check && npm audit --audit-level=high && npm run check && npm run build",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
