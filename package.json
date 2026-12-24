@@ -12,7 +12,8 @@
     "astro": "astro",
     "check": "astro check",
     "format:check": "prettier --check .",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "verify": "npm run format:check && npm run check && npm run build"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
